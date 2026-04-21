@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import io
+import sys
 from pathlib import Path
 from typing import Any, Optional
 
@@ -46,6 +48,33 @@ admin_app = typer.Typer(
     add_completion=False,
 )
 app.add_typer(admin_app, name="admin")
+
+_stdin_utf8_installed = False
+
+
+def _ensure_utf8_stdin() -> None:
+    """SSH и несовпадение локали дают невалидный UTF-8 в stdin — без этого ``input()`` падает."""
+    global _stdin_utf8_installed
+    if _stdin_utf8_installed:
+        return
+    _stdin_utf8_installed = True
+    try:
+        buf = getattr(sys.stdin, "buffer", None)
+        if buf is None:
+            return
+        sys.stdin = io.TextIOWrapper(
+            buf,
+            encoding="utf-8",
+            errors="replace",
+            line_buffering=True,
+        )
+    except Exception:
+        return
+
+
+def _interactive_input(prompt: str = "") -> str:
+    _ensure_utf8_stdin()
+    return input(prompt)
 
 
 def _resolve_profile_path(framework: FrameworkName, stem: str, root: Path) -> Path:
@@ -121,33 +150,33 @@ def run_interactive_menu(root: Path) -> None:
             "  7) Состояние сервисов (Linux)\n"
             "  0) Выход"
         )
-        choice = input("> ").strip()
+        choice = _interactive_input("> ").strip()
         if choice == "0":
             return
         if choice == "2":
-            run_create_profile_flow(root, input_fn=input, echo=typer.echo)
+            run_create_profile_flow(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice == "3":
-            run_edit_profile_flow(root, input_fn=input, echo=typer.echo)
+            run_edit_profile_flow(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice == "4":
-            run_import_command_flow(root, input_fn=input, echo=typer.echo)
+            run_import_command_flow(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice == "5":
-            run_templates_and_schema_menu(root, input_fn=input, echo=typer.echo)
+            run_templates_and_schema_menu(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice == "6":
-            run_systemd_install_interactive(root, input_fn=input, echo=typer.echo)
+            run_systemd_install_interactive(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice == "7":
-            run_systemd_services_menu(root, input_fn=input, echo=typer.echo)
+            run_systemd_services_menu(root, input_fn=_interactive_input, echo=typer.echo)
             continue
         if choice != "1":
             typer.echo("Неверный выбор.")
             continue
 
         typer.echo("Фреймворк:\n  1) vLLM\n  2) SGLang\n  0) Назад")
-        fc = input("> ").strip()
+        fc = _interactive_input("> ").strip()
         if fc == "0":
             continue
         if fc == "1":
@@ -167,7 +196,7 @@ def run_interactive_menu(root: Path) -> None:
         for i, p in enumerate(paths, start=1):
             typer.echo(f"  {i}) {p.stem}")
         typer.echo("  0) Назад")
-        psel = input("> ").strip()
+        psel = _interactive_input("> ").strip()
         if psel == "0":
             continue
         try:
@@ -180,7 +209,7 @@ def run_interactive_menu(root: Path) -> None:
             continue
 
         stem = paths[idx - 1].stem
-        run_profile_actions_menu(root, fw, stem, input_fn=input, echo=typer.echo)
+        run_profile_actions_menu(root, fw, stem, input_fn=_interactive_input, echo=typer.echo)
 
 
 @app.callback(invoke_without_command=True)
@@ -293,7 +322,7 @@ def admin_schema_cmd(
             raise typer.BadParameter("framework: vllm или sglang")
     else:
         fw_sel = None
-    run_admin_schema_flow(root, input_fn=input, echo=typer.echo, framework=fw_sel)
+    run_admin_schema_flow(root, input_fn=_interactive_input, echo=typer.echo, framework=fw_sel)
 
 
 @app.command("create")
@@ -308,7 +337,7 @@ def create_cmd(
 ) -> None:
     """Интерактивное создание профиля (с нуля / preset / копия)."""
     root = get_config_root(config_root) if config_root is not None else _get_root(ctx)
-    run_create_profile_flow(root, input_fn=input, echo=typer.echo)
+    run_create_profile_flow(root, input_fn=_interactive_input, echo=typer.echo)
 
 
 @app.command("import-cmd")
@@ -323,7 +352,7 @@ def import_cmd(
 ) -> None:
     """Интерактивный импорт вставленной команды в профиль imported_profile."""
     root = get_config_root(config_root) if config_root is not None else _get_root(ctx)
-    run_import_command_flow(root, input_fn=input, echo=typer.echo)
+    run_import_command_flow(root, input_fn=_interactive_input, echo=typer.echo)
 
 
 @app.command("edit")
@@ -338,7 +367,7 @@ def edit_cmd(
 ) -> None:
     """Интерактивное редактирование существующего профиля."""
     root = get_config_root(config_root) if config_root is not None else _get_root(ctx)
-    run_edit_profile_flow(root, input_fn=input, echo=typer.echo)
+    run_edit_profile_flow(root, input_fn=_interactive_input, echo=typer.echo)
 
 
 @systemd_app.command("render")
