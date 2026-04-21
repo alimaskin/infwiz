@@ -1,0 +1,8 @@
+schema_version: 1
+type: preset
+name: bad
+framework: vllm
+unknown_top_level: true
+
+values:
+  model: x

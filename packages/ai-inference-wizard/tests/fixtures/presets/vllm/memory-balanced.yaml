@@ -1,0 +1,19 @@
+schema_version: 1
+type: preset
+name: memory-balanced
+framework: vllm
+description: Сбалансированный режим памяти для одного GPU
+
+values:
+  model: Qwen/Qwen3-0.6B
+  gpus: [0]
+  tensor_parallel_size: 1
+  host_mode: localhost
+  port: 8000
+  max_model_len: 8192
+  gpu_memory_utilization: 0.5
+  max_num_seqs: 128
+  enable_prefix_caching: true
+
+  extra_env: {}
+  extra_args: []

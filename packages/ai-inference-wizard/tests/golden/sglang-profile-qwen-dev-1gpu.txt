@@ -1,0 +1,9 @@
+CUDA_HOME=/usr
+CUDA_VISIBLE_DEVICES=1
+HF_HOME=/srv/ai/hf-cache
+HF_HUB_CACHE=/srv/ai/hf-cache/hub
+HOME=/srv/ai/service
+XDG_CACHE_HOME=/srv/ai/service/.cache
+XDG_CONFIG_HOME=/srv/ai/service/.config
+---
+/srv/ai/venvs/sglang/.venv/bin/python -m sglang.launch_server --model-path Qwen/Qwen3-0.6B --host 127.0.0.1 --port 30000 --tp 1 --mem-fraction-static 0.5

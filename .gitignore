@@ -1,0 +1,23 @@
+# Документация и вики не входят в deploy-клон (только пакет packages/)
+/notes/
+/wiki/
+/proj/
+
+# IDE / локальная среда Cursor
+.cursor/
+
+# Python / uv
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,135 @@
+schema_version: 1
+framework: sglang
+display_name: SGLang
+
+entrypoint:
+  type: python_module
+  python: /srv/ai/venvs/sglang/.venv/bin/python
+  module: sglang.launch_server
+
+defaults:
+  workdir: /srv/ai/service
+  run_as_user: ai-runner
+  run_as_group: aiusers
+  host: 127.0.0.1
+  port: 30000
+
+default_env:
+  HOME: /srv/ai/service
+  XDG_CACHE_HOME: /srv/ai/service/.cache
+  XDG_CONFIG_HOME: /srv/ai/service/.config
+  HF_HOME: /srv/ai/hf-cache
+  HF_HUB_CACHE: /srv/ai/hf-cache/hub
+  CUDA_HOME: /usr
+
+basic_fields:
+  - model
+  - gpus
+  - host_mode
+  - port
+  - tp
+  - mem_fraction_static
+
+advanced_fields:
+  - context_length
+  - chunked_prefill_size
+  - attention_backend
+  - sampling_backend
+  - disable_cuda_graph
+  - cuda_graph_max_bs
+  - extra_env
+  - extra_args
+
+field_defs:
+  model:
+    type: string
+    label: Model
+    required: true
+    example: Qwen/Qwen3-0.6B
+
+  gpus:
+    type: gpu_list
+    label: GPUs
+    required: true
+
+  host_mode:
+    type: enum
+    label: Network exposure
+    values:
+      localhost:
+        host: 127.0.0.1
+      lan_and_tailscale:
+        host: 0.0.0.0
+    default: localhost
+
+  port:
+    type: int
+    label: HTTP port
+    default: 30000
+
+  tp:
+    type: int
+    label: Tensor parallel size
+    default: 1
+
+  mem_fraction_static:
+    type: float
+    label: Static GPU memory fraction
+    default: 0.5
+
+  context_length:
+    type: int
+    label: Context length
+    optional: true
+
+  chunked_prefill_size:
+    type: int
+    label: Chunked prefill size
+    optional: true
+
+  attention_backend:
+    type: string
+    label: Attention backend
+    optional: true
+
+  sampling_backend:
+    type: string
+    label: Sampling backend
+    optional: true
+
+  disable_cuda_graph:
+    type: bool
+    label: Disable CUDA graph
+    default: false
+
+  cuda_graph_max_bs:
+    type: int
+    label: CUDA graph max batch size
+    optional: true
+
+  extra_env:
+    type: dict
+    label: Extra environment variables
+
+  extra_args:
+    type: list
+    label: Extra CLI args
+
+command_map:
+  flags:
+    model: --model-path
+    host: --host
+    port: --port
+    tp: --tp
+    mem_fraction_static: --mem-fraction-static
+    context_length: --context-length
+    chunked_prefill_size: --chunked-prefill-size
+    attention_backend: --attention-backend
+    sampling_backend: --sampling-backend
+    cuda_graph_max_bs: --cuda-graph-max-bs
+
+  bool_flags:
+    disable_cuda_graph: --disable-cuda-graph
+
+special_logic:
+  cuda_visible_devices_from_gpus: true

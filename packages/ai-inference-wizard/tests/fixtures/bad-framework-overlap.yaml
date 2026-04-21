@@ -1,0 +1,23 @@
+schema_version: 1
+framework: vllm
+display_name: BrokenOverlap
+
+entrypoint:
+  type: executable
+  command: /bin/vllm
+
+field_defs:
+  model:
+    type: string
+  port:
+    type: int
+
+command_map:
+  flags: {}
+
+basic_fields:
+  - model
+  - port
+
+advanced_fields:
+  - port

@@ -1,0 +1,19 @@
+schema_version: 1
+type: preset
+name: qwen-4gpu-tailscale
+framework: vllm
+description: vLLM, 4 GPU, доступ из локальной сети и Tailscale
+
+values:
+  model: Qwen/Qwen3-0.6B
+  gpus: [0,1,2,3]
+  tensor_parallel_size: 4
+  host_mode: lan_and_tailscale
+  port: 8000
+  api_key: my-local-key
+  max_model_len: 4096
+  gpu_memory_utilization: 0.35
+  enable_prefix_caching: true
+
+  extra_env: {}
+  extra_args: []

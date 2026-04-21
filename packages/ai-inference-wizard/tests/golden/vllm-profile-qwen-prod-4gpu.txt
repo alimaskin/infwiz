@@ -1,0 +1,13 @@
+CUDA_VISIBLE_DEVICES=0,1,2,3
+GLOO_SOCKET_IFNAME=lo
+HF_HOME=/srv/ai/hf-cache
+HF_HUB_CACHE=/srv/ai/hf-cache/hub
+HOME=/srv/ai/service
+NCCL_SOCKET_IFNAME==lo
+VLLM_ENABLE_V1_MULTIPROCESSING=0
+VLLM_HOST_IP=127.0.0.1
+VLLM_PORT=40111
+XDG_CACHE_HOME=/srv/ai/service/.cache
+XDG_CONFIG_HOME=/srv/ai/service/.config
+---
+/srv/ai/venvs/vllm/.venv/bin/vllm serve Qwen/Qwen3-0.6B --host 0.0.0.0 --port 8000 --api-key my-local-key --tensor-parallel-size 4 --max-model-len 4096 --gpu-memory-utilization 0.35 --enable-prefix-caching --master-addr 127.0.0.1 --master-port 40111

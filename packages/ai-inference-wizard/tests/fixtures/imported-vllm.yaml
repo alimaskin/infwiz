@@ -1,0 +1,58 @@
+schema_version: 1
+type: imported_profile
+name: imported-guide-qwen
+framework: vllm
+
+meta:
+  imported_by: alimaskin
+  imported_at: "2026-04-21T16:05:00+03:00"
+  source: pasted_command
+  notes: Импортировано из внешнего гайда
+
+source_command: >-
+  CUDA_VISIBLE_DEVICES=0,1,2,3
+  VLLM_HOST_IP=127.0.0.1
+  VLLM_PORT=40111
+  NCCL_SOCKET_IFNAME='=lo'
+  GLOO_SOCKET_IFNAME='lo'
+  VLLM_ENABLE_V1_MULTIPROCESSING=0
+  /srv/ai/venvs/vllm/.venv/bin/vllm serve Qwen/Qwen3-0.6B
+  --host 0.0.0.0
+  --port 8000
+  --api-key my-local-key
+  --tensor-parallel-size 4
+  --master-addr 127.0.0.1
+  --master-port 40111
+  --max-model-len 4096
+  --gpu-memory-utilization 0.35
+  --kv-cache-dtype fp8
+
+parse_status:
+  success: partial
+  warnings:
+    - Аргумент --master-addr распознан как raw flag
+    - Аргумент --master-port распознан как raw flag
+
+values:
+  model: Qwen/Qwen3-0.6B
+  gpus: [0,1,2,3]
+  tensor_parallel_size: 4
+  host_mode: lan_and_tailscale
+  port: 8000
+  api_key: my-local-key
+  max_model_len: 4096
+  gpu_memory_utilization: 0.35
+  kv_cache_dtype: fp8
+
+  extra_env:
+    VLLM_HOST_IP: 127.0.0.1
+    VLLM_PORT: "40111"
+    NCCL_SOCKET_IFNAME: "=lo"
+    GLOO_SOCKET_IFNAME: "lo"
+    VLLM_ENABLE_V1_MULTIPROCESSING: "0"
+
+  extra_args:
+    - --master-addr
+    - 127.0.0.1
+    - --master-port
+    - "40111"

@@ -1,0 +1,175 @@
+schema_version: 1
+framework: vllm
+display_name: vLLM
+
+entrypoint:
+  type: executable
+  command: /srv/ai/venvs/vllm/.venv/bin/vllm
+  subcommand: serve
+
+defaults:
+  workdir: /srv/ai/service
+  run_as_user: ai-runner
+  run_as_group: aiusers
+  host: 127.0.0.1
+  port: 8000
+
+default_env:
+  HOME: /srv/ai/service
+  XDG_CACHE_HOME: /srv/ai/service/.cache
+  XDG_CONFIG_HOME: /srv/ai/service/.config
+  HF_HOME: /srv/ai/hf-cache
+  HF_HUB_CACHE: /srv/ai/hf-cache/hub
+  VLLM_HOST_IP: 127.0.0.1
+  VLLM_PORT: "40111"
+  NCCL_SOCKET_IFNAME: "=lo"
+  GLOO_SOCKET_IFNAME: "lo"
+  VLLM_ENABLE_V1_MULTIPROCESSING: "0"
+
+basic_fields:
+  - model
+  - gpus
+  - host_mode
+  - port
+  - api_key
+  - tensor_parallel_size
+  - max_model_len
+  - gpu_memory_utilization
+
+advanced_fields:
+  - dtype
+  - kv_cache_dtype
+  - kv_cache_memory_bytes
+  - max_num_seqs
+  - max_num_batched_tokens
+  - enforce_eager
+  - enable_prefix_caching
+  - served_model_name
+  - extra_env
+  - extra_args
+
+field_defs:
+  model:
+    type: string
+    label: Model
+    required: true
+    example: Qwen/Qwen3-0.6B
+
+  gpus:
+    type: gpu_list
+    label: GPUs
+    required: true
+    example: [0,1,2,3]
+
+  host_mode:
+    type: enum
+    label: Network exposure
+    values:
+      localhost:
+        host: 127.0.0.1
+      lan_and_tailscale:
+        host: 0.0.0.0
+    default: localhost
+
+  port:
+    type: int
+    label: HTTP port
+    default: 8000
+
+  api_key:
+    type: string
+    label: API key
+    secret: true
+    optional: true
+
+  tensor_parallel_size:
+    type: int
+    label: Tensor parallel size
+    default: 1
+
+  max_model_len:
+    type: int
+    label: Max model length
+    default: 4096
+
+  gpu_memory_utilization:
+    type: float
+    label: GPU memory utilization
+    default: 0.5
+
+  dtype:
+    type: string
+    label: Model dtype
+    optional: true
+
+  kv_cache_dtype:
+    type: string
+    label: KV cache dtype
+    optional: true
+
+  kv_cache_memory_bytes:
+    type: string
+    label: KV cache memory bytes
+    optional: true
+    example: 4G
+
+  max_num_seqs:
+    type: int
+    label: Max concurrent sequences
+    optional: true
+
+  max_num_batched_tokens:
+    type: int
+    label: Max batched tokens
+    optional: true
+
+  enforce_eager:
+    type: bool
+    label: Enforce eager
+    default: false
+
+  enable_prefix_caching:
+    type: bool
+    label: Enable prefix caching
+    default: true
+
+  served_model_name:
+    type: string
+    label: Served model name
+    optional: true
+
+  extra_env:
+    type: dict
+    label: Extra environment variables
+
+  extra_args:
+    type: list
+    label: Extra CLI args
+
+command_map:
+  positional:
+    - model
+
+  flags:
+    host: --host
+    port: --port
+    tensor_parallel_size: --tensor-parallel-size
+    max_model_len: --max-model-len
+    gpu_memory_utilization: --gpu-memory-utilization
+    dtype: --dtype
+    kv_cache_dtype: --kv-cache-dtype
+    kv_cache_memory_bytes: --kv-cache-memory-bytes
+    max_num_seqs: --max-num-seqs
+    max_num_batched_tokens: --max-num-batched-tokens
+    served_model_name: --served-model-name
+
+  bool_flags:
+    enforce_eager: --enforce-eager
+    enable_prefix_caching: --enable-prefix-caching
+
+special_logic:
+  api_key_as_flag: --api-key
+  cuda_visible_devices_from_gpus: true
+  force_loopback_internal_network: true
+  add_master_addr: 127.0.0.1
+  add_master_port_from_env: VLLM_PORT
