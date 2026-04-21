@@ -4,4 +4,6 @@
 
 Папки `notes/`, `wiki/`, `proj/` в репозиторий не попадают (см. `.gitignore`); полная документация проекта остаётся в локальной копии у разработчика.
 
-Установка на сервер: `uv venv` + `uv pip install -e .` из каталога пакета — см. `packages/ai-inference-wizard/README.md`.
+После `git clone` на сервере рабочий каталог пакета: `…/infwiz/packages/ai-inference-wizard` (или переименуйте каталог клона как удобно).
+
+Установка: `uv venv` + `uv pip install -e .` из каталога пакета — см. [packages/ai-inference-wizard/README.md](packages/ai-inference-wizard/README.md).

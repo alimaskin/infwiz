@@ -8,9 +8,9 @@
 
 Для путей установки systemd (по умолчанию `/etc/ai-inference` и `/etc/systemd/system`): **`AI_INFERENCE_WIZARD_AI_ETC`**, **`AI_INFERENCE_WIZARD_SYSTEMD_DIR`**.
 
-Для показа в меню расширенного пункта «управление схемой» (после списка preset-ов): **`AI_INFERENCE_WIZARD_ADMIN=1`**. Подробности проверок и границ админ-режима — [ADR 004](../../../proj/adr/004-phase7-preflight-admin-ux.md).
+Для показа в меню расширенного пункта «управление схемой» (после списка preset-ов): **`AI_INFERENCE_WIZARD_ADMIN=1`**. Подробности проверок и границ админ-режима — ADR 004 в полной документации проекта (при deploy из git-only репозитория см. вики/заметки у разработчика).
 
-Ожидаемая структура (см. [proj/PROJECT.md](../../../proj/PROJECT.md)):
+Ожидаемая структура каталогов:
 
 ```text
 <config_root>/
@@ -132,6 +132,6 @@ print(format_preview_text(spec))
 uv run pytest -m "not gpu and not integration"
 ```
 
-## Связь с контрактами в репозитории
+## Контракты артефактов
 
-Канонические описания типов артефактов: [proj/contracts/manifest-v1.yaml](../../../proj/contracts/manifest-v1.yaml) и JSON Schema в [proj/contracts/](../../../proj/contracts/).
+Канонические JSON Schema и `manifest-v1.yaml` могут храниться в отдельном репозитории с документацией проекта; в минимальный git-only клон для сервера они не входят.
