@@ -69,6 +69,8 @@ def test_render_bundle_invariant_profile_fixture(tmp_path: Path) -> None:
     assert paths.unit_file.name == "vllm-qwen-prod-4gpu.service"
     assert "CUDA_VISIBLE_DEVICES" in env_text
     assert "EnvironmentFile=" in unit_text
+    assert "Environment=LANG=C.UTF-8" in unit_text
+    assert "Environment=LC_ALL=C.UTF-8" in unit_text
     assert "ExecStart=" in unit_text
     argv_part = format_launch_normalized(spec).split("---\n", 1)[-1].strip()
     assert shlex.split(argv_part) == spec.argv
@@ -121,6 +123,8 @@ def test_cli_systemd_render_output_dir(tmp_path: Path) -> None:
     assert (out / "my-unit.service").is_file()
     unit = (out / "my-unit.service").read_text(encoding="utf-8")
     assert "EnvironmentFile=" in unit
+    assert "Environment=LANG=C.UTF-8" in unit
+    assert "Environment=LC_ALL=C.UTF-8" in unit
     assert "my-unit.env" in unit
 
 

@@ -140,6 +140,9 @@ def render_service_unit(
     if spec.workdir:
         lines.append(f"WorkingDirectory={spec.workdir}")
     lines.append(f"EnvironmentFile={environment_file_path}")
+    # Явная UTF-8 локаль: логи, дочерние процессы и пути не зависят от дефолта systemd (часто C/POSIX).
+    lines.append("Environment=LANG=C.UTF-8")
+    lines.append("Environment=LC_ALL=C.UTF-8")
     lines.append("ExecStart=" + exec_start_line(spec))
     lines.append("Restart=on-failure")
     lines.append("")

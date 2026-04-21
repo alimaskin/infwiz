@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import io
+import locale
+import os
 import sys
 from pathlib import Path
 from typing import Any, Optional
@@ -50,6 +52,35 @@ admin_app = typer.Typer(
 app.add_typer(admin_app, name="admin")
 
 _stdin_utf8_installed = False
+_utf8_locale_applied = False
+
+
+def _ensure_utf8_locale_for_process() -> None:
+    """
+    Если в процессе не UTF-8 ``LC_CTYPE`` (часто ``C``/``POSIX`` по SSH), ``input()`` и пути
+    с не-ASCII ломаются. Переключаем локаль процесса на ``C.UTF-8`` без изменения глобальной
+    конфигурации ОС (только этот процесс).
+    """
+    global _utf8_locale_applied
+    if _utf8_locale_applied:
+        return
+    _utf8_locale_applied = True
+    if sys.platform == "win32":
+        return
+    try:
+        cur = locale.setlocale(locale.LC_CTYPE, None) or ""
+    except Exception:
+        cur = ""
+    if "UTF" in cur.upper().replace("-", "_"):
+        return
+    os.environ["LC_ALL"] = "C.UTF-8"
+    os.environ["LANG"] = "C.UTF-8"
+    for name in ("C.UTF-8", "C.utf8", "en_US.UTF-8"):
+        try:
+            locale.setlocale(locale.LC_ALL, name)
+            return
+        except locale.Error:
+            continue
 
 
 def _ensure_utf8_stdin() -> None:
@@ -73,6 +104,7 @@ def _ensure_utf8_stdin() -> None:
 
 
 def _interactive_input(prompt: str = "") -> str:
+    _ensure_utf8_locale_for_process()
     _ensure_utf8_stdin()
     return input(prompt)
 
