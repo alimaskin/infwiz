@@ -1,6 +1,9 @@
 # infwiz — deploy
 
-Минимальное дерево для **выкладки через git**: пакет [`packages/ai-inference-wizard`](packages/ai-inference-wizard).
+Минимальное дерево для **выкладки через git**:
+
+- пакет [`packages/ai-inference-wizard`](packages/ai-inference-wizard);
+- примеры preset-ов для копирования в `config_root`: [`sample-configs/`](sample-configs) (см. [sample-configs/README.md](sample-configs/README.md)).
 
 Папки `notes/`, `wiki/`, `proj/` в репозиторий не попадают (см. `.gitignore`); полная документация проекта остаётся в локальной копии у разработчика.
 

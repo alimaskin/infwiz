@@ -69,7 +69,7 @@ uv run ai-inference-wizard systemd install vllm my-profile --config-root /path/t
 
 В интерактивном меню: **работа с профилем** (карточка, предпросмотр команды, preflight, правка, установка unit), **управление шаблонами** (список preset-ов; при `AI_INFERENCE_WIZARD_ADMIN=1` — переход к админ-схеме), **установка systemd unit** и **состояние сервисов** (статус, журнал, start/stop/restart для unit-ов из `runtime.systemd_unit_name`). Перед записью в `/etc` с `start` выполняется **preflight**; при замечаниях запрашивается подтверждение.
 
-Примеры «профилей памяти» как preset-ов см. в тестовых фикстурах: `tests/fixtures/presets/vllm/memory-economy.yaml`, `memory-balanced.yaml` — их можно скопировать в `<config_root>/presets/vllm/`.
+Примеры preset-ов «память» для vLLM лежат в **корне репозитория**: `sample-configs/presets/vllm/` (`memory-economy.yaml`, `memory-balanced.yaml`) — каталог в git; на сервере после `git pull` скопируйте в `<config_root>/presets/vllm/` (см. `sample-configs/README.md`).
 
 Для импорта в каталоге `frameworks/` должны быть **оба** файла схемы: `vllm.yaml` и `sglang.yaml` (нужны для автоопределения и разбора).
 
